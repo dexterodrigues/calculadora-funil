@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Funil de Mídia</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #eeede8;
+    --text: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 40px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg-secondary: #242424;
+      --bg-tertiary: #2e2e2e;
+      --text: #f0f0f0;
+      --text-secondary: #a0a0a0;
+      --border: rgba(255,255,255,0.12);
+      --border-md: rgba(255,255,255,0.22);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .card {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .slabel {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .field input,
+  .field select {
+    height: 36px;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--text-secondary);
+  }
+
+  .stage-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stage-name {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .pct-wrap {
+    display: flex;
+    align-items: center;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    width: 82px;
+    overflow: hidden;
+  }
+
+  .pct-wrap input {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    padding: 0 6px;
+    height: 32px;
+    width: 100%;
+    text-align: right;
+    outline: none;
+  }
+
+  .pct-wrap span {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 0 8px 0 0;
+    flex-shrink: 0;
+  }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 1rem 0;
+  }
+
+  .funnel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    transition: width .25s ease;
+  }
+
+  .pill-num {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .pill-tag {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: .75;
+  }
+
+  .pill-pct {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1;
+    padding: 3px 0;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 480px) {
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .mc {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 12px;
+  }
+
+  .mc-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .mc-val {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .mc-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .btn-copy {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 10px;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background .15s;
+  }
+
+  .btn-copy:hover {
+    background: var(--bg-secondary);
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 1.5rem;
+    opacity: .6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Calculadora de funil de mídia</h1>
+    <p>Defina a meta de vendas e as taxas de conversão — o funil é calculado de trás pra frente.</p>
+  </header>
+
+  <div class="main-grid">
+
+    <div>
+      <div class="card">
+        <span class="slabel">Configuração</span>
+        <div class="config-grid">
+          <div class="field">
+            <label>Meta de vendas</label>
+            <input type="number" id="meta" value="2" min="1">
+          </div>
+          <div class="field">
+            <label>Ticket médio (R$)</label>
+            <input type="number" id="ticket" value="500000" min="0">
+          </div>
+          <div class="field">
+            <label>Investimento em mídia (R$)</label>
+            <input type="number" id="invest" value="5000" min="0">
+          </div>
+          <div class="field">
+            <label>Período</label>
+            <select id="periodo">
+              <option value="mensal">Mensal</option>
+              <option value="semanal">Semanal</option>
+              <option value="trimestral">Trimestral</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="slabel">Taxas de conversão</span>
+        <div class="stage-block">
+          <div class="stage-row">
+            <span class="stage-name">Conversões → Leads</span>
+            <div class="pct-wrap"><input type="number" id="p1" value="90" min="0.1" max="100" step="0.1"><span>%</span></div>
+          </div>
+          <div class="stage-row">
+            <span class="stage-name">Leads → Oportunidades</span>
+            <div class="pct-wrap"><input type="number" id="p2" value="33" min="0.1" max="100" step="0.1"><span>%</span></div>
+          </div>
+          <div class="stage-row">
+            <span class="stage-name">Oportunidades → Visitas</span>
+            <div class="pct-wrap"><input type="number" id="p3" value="30" min="0.1" max="100" step="0.1"><span>%</span></div>
+          </div>
+          <div class="stage-row">
+            <span class="stage-name">Visitas → Pastas</span>
+            <div class="pct-wrap"><input type="number" id="p4" value="30" min="0.1" max="100" step="0.1"><span>%</span></div>
+          </div>
+          <div class="stage-row">
+            <span class="stage-name">Pastas → Vendas</span>
+            <div class="pct-wrap"><input type="number" id="p5" value="40" min="0.1" max="100" step="0.1"><span>%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:0;">
+      <span class="slabel" style="text-align:center">Funil planejado</span>
+      <div class="funnel-wrap" id="funnel"></div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <span class="slabel">Resultados</span>
+    <div class="metrics-grid" id="metrics"></div>
+    <button class="btn-copy" id="btn-copy" onclick="copiar()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copiar resumo
+    </button>
+  </div>
+
+  <footer>Calculadora de Funil de Mídia &mdash; Dexter Gestão de Mídia e Performance</footer>
+
+</div>
+
+<script>
+const IDS = ['meta','ticket','invest','periodo','p1','p2','p3','p4','p5'];
+IDS.forEach(id => {
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener('input', calc); el.addEventListener('change', calc); }
+});
+
+const LABELS = ['Conversões','Leads','Oportunidades','Visitas','Pastas','Vendas'];
+const MAX_W = 220;
+const MIN_W = 90;
+
+function fmtN(n){ return Math.ceil(n).toLocaleString('pt-BR'); }
+function fmtR(n){ return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}); }
+
+function calc(){
+  const meta   = parseFloat(document.getElementById('meta').value)||0;
+  const ticket = parseFloat(document.getElementById('ticket').value)||0;
+  const invest = parseFloat(document.getElementById('invest').value)||0;
+  const p1 = parseFloat(document.getElementById('p1').value)/100||0;
+  const p2 = parseFloat(document.getElementById('p2').value)/100||0;
+  const p3 = parseFloat(document.getElementById('p3').value)/100||0;
+  const p4 = parseFloat(document.getElementById('p4').value)/100||0;
+  const p5 = parseFloat(document.getElementById('p5').value)/100||0;
+
+  const vendas  = meta;
+  const pastas  = p5>0 ? vendas/p5 : 0;
+  const visitas = p4>0 ? pastas/p4 : 0;
+  const opor    = p3>0 ? visitas/p3 : 0;
+  const leads   = p2>0 ? opor/p2 : 0;
+  const conv    = p1>0 ? leads/p1 : 0;
+
+  const vals = [conv, leads, opor, visitas, pastas, vendas];
+  const max  = conv || 1;
+
+  const funnel = document.getElementById('funnel');
+  funnel.innerHTML = '';
+
+  vals.forEach((v, i) => {
+    const pct = max > 0 ? (v/max*100) : 0;
+    const wPx = Math.round(MIN_W + (pct/100)*(MAX_W - MIN_W));
+    const isDark = i === 0;
+
+    const bgColor  = isDark ? 'var(--text)' : 'var(--bg-secondary)';
+    const txtColor = isDark ? 'var(--bg)' : 'var(--text)';
+    const border   = isDark ? 'none' : '0.5px solid var(--border)';
+
+    const pill = document.createElement('div');
+    pill.className = 'pill';
+    pill.style.cssText = `width:${wPx}px;height:52px;background:${bgColor};color:${txtColor};border:${border};`;
+    pill.innerHTML = `<span class="pill-num">${fmtN(v)}</span><span class="pill-tag">${LABELS[i]}</span>`;
+    funnel.appendChild(pill);
+
+    if(i < vals.length - 1){
+      const nextPct = v > 0 ? ((vals[i+1]/v)*100).toFixed(0)+'%' : '';
+      const sep = document.createElement('div');
+      sep.className = 'pill-pct';
+      sep.textContent = nextPct;
+      funnel.appendChild(sep);
+    }
+  });
+
+  const receita = vendas * ticket;
+  const roas = invest > 0 ? receita / invest : null;
+  const roi  = invest > 0 ? ((receita - invest) / invest * 100) : null;
+  const cpl  = leads > 0 && invest > 0 ? invest / leads : null;
+  const cpv  = vendas > 0 && invest > 0 ? invest / vendas : null;
+  const periodo = document.getElementById('periodo').value;
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="mc"><p class="mc-label">Receita esperada</p><p class="mc-val">${fmtR(receita)}</p><p class="mc-sub">${periodo}</p></div>
+    <div class="mc"><p class="mc-label">ROAS</p><p class="mc-val">${roas !== null ? roas.toFixed(2)+'x' : '—'}</p><p class="mc-sub">retorno sobre invest.</p></div>
+    <div class="mc"><p class="mc-label">ROI</p><p class="mc-val">${roi !== null ? roi.toFixed(0)+'%' : '—'}</p><p class="mc-sub">sobre investimento</p></div>
+    <div class="mc"><p class="mc-label">CPL</p><p class="mc-val">${cpl !== null ? fmtR(cpl) : '—'}</p><p class="mc-sub">custo por lead</p></div>
+    <div class="mc"><p class="mc-label">CPV</p><p class="mc-val">${cpv !== null ? fmtR(cpv) : '—'}</p><p class="mc-sub">custo por venda</p></div>
+    <div class="mc"><p class="mc-label">Leads necessários</p><p class="mc-val">${fmtN(leads)}</p><p class="mc-sub">para bater a meta</p></div>
+  `;
+
+  window._d = {meta,ticket,invest,receita,roas,roi,cpl,cpv,
+    leads:Math.ceil(leads),conv:Math.ceil(conv),opor:Math.ceil(opor),
+    visitas:Math.ceil(visitas),pastas:Math.ceil(pastas),vendas,periodo,p1,p2,p3,p4,p5};
+}
+
+function copiar(){
+  const d = window._d;
+  if(!d) return;
+  const f = (n) => Math.round(n).toLocaleString('pt-BR');
+  const r = (n) => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  const txt = `FUNIL DE MÍDIA — ${d.periodo.toUpperCase()}
+Meta: ${d.vendas} vendas | Investimento: ${r(d.invest)}
+
+Funil planejado:
+• Conversões: ${f(d.conv)}
+• Leads: ${f(d.leads)} (${(d.p1*100).toFixed(0)}%)
+• Oportunidades: ${f(d.opor)} (${(d.p2*100).toFixed(0)}%)
+• Visitas: ${f(d.visitas)} (${(d.p3*100).toFixed(0)}%)
+• Pastas: ${f(d.pastas)} (${(d.p4*100).toFixed(0)}%)
+• Vendas: ${d.vendas} (${(d.p5*100).toFixed(0)}%)
+
+Resultados:
+• Receita esperada: ${r(d.receita)}
+• ROAS: ${d.roas !== null ? d.roas.toFixed(2)+'x' : '—'}
+• ROI: ${d.roi !== null ? d.roi.toFixed(0)+'%' : '—'}
+• CPL: ${d.cpl !== null ? r(d.cpl) : '—'}
+• CPV: ${d.cpv !== null ? r(d.cpv) : '—'}`;
+
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('btn-copy');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => {
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar resumo`;
+    }, 2000);
+  });
+}
+
+calc();
+</script>
+</body>
+</html>

@@ -2,182 +2,458 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Calculadora de Funil de Mídia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Neue Haas Display — self-hosted */
+  @font-face {
+    font-family: 'Neue Haas Display';
+    src: url('fonts/NeueHaasDisplayRoman.ttf') format('truetype');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Neue Haas Display';
+    src: url('fonts/NeueHaasDisplayMediu.ttf') format('truetype');
+    font-weight: 500; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Neue Haas Display';
+    src: url('fonts/NeueHaasDisplayBold.ttf') format('truetype');
+    font-weight: 700; font-style: normal; font-display: swap;
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #ffffff;
-    --bg-secondary: #f5f5f4;
-    --bg-tertiary: #eeede8;
-    --text: #1a1a1a;
-    --text-secondary: #6b6b6b;
-    --border: rgba(0,0,0,0.12);
-    --border-md: rgba(0,0,0,0.22);
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-pill: 40px;
+    /* Spark — tema escuro */
+    --bg: #101114;
+    --text: #ffffff;
+    --muted: #bebebe;
+
+    /* Accent — amarelo Spark */
+    --accent: #fabc36;
+    --accent-light: #ffd16b;
+
+    /* Erro */
+    --error: #ff5f56;
+
+    /* Liquid glass */
+    --glass-fill-top: rgba(255,255,255,0.14);
+    --glass-fill-bot: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.16);
+    --glass-highlight: rgba(255,255,255,0.24);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.38);
+
+    --line: rgba(255,255,255,0.22);
+    --line-strong: rgba(255,255,255,0.55);
+
+    --radius-sm: 10px;
+    --radius-md: 15px;
+    --radius-lg: 22px;
+    --radius-pill: 100px;
+
+    --font-head: 'Neue Haas Display', 'Neue Haas Grotesk Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1a1a1a;
-      --bg-secondary: #242424;
-      --bg-tertiary: #2e2e2e;
-      --text: #f0f0f0;
-      --text-secondary: #a0a0a0;
-      --border: rgba(255,255,255,0.12);
-      --border-md: rgba(255,255,255,0.22);
-    }
-  }
+  html { color-scheme: dark; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--bg-tertiary);
+    font-family: var(--font-body);
     color: var(--text);
-    min-height: 100vh;
-    padding: 2rem 1rem;
+    min-height: 100dvh;
+    background: var(--bg);
+    padding: clamp(1rem, 4vw, 2.75rem) clamp(0.9rem, 4vw, 2rem) 3rem;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Orbs de luz ambiente — dão vida ao vidro */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+  }
+  body::before {
+    width: 55vw; height: 55vw; max-width: 640px; max-height: 640px;
+    top: -12vw; left: -10vw;
+    background: radial-gradient(circle, rgba(214,194,168,0.42), transparent 70%);
+  }
+  body::after {
+    width: 50vw; height: 50vw; max-width: 560px; max-height: 560px;
+    bottom: -14vw; right: -8vw;
+    background: radial-gradient(circle, rgba(198,166,120,0.34), transparent 70%);
   }
 
   .page {
-    max-width: 860px;
+    max-width: 940px;
     margin: 0 auto;
   }
 
-  header {
-    margin-bottom: 2rem;
+  /* ---------- Liquid glass base ---------- */
+  .glass {
+    background: linear-gradient(150deg, var(--glass-fill-top), var(--glass-fill-bot));
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   }
 
-  header h1 {
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--text);
+  /* ---------- Navbar pill ---------- */
+  .topbar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: clamp(1.75rem, 5vw, 2.75rem);
   }
 
-  header p {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin-top: 4px;
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 720px;
+    border-radius: var(--radius-pill);
+    padding: 0.7rem clamp(1.1rem, 3vw, 1.6rem);
   }
 
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: clamp(15px, 2.4vw, 18px);
+  }
+
+  .brand-logo {
+    height: 24px;
+    width: auto;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  @media (max-width: 380px) { .brand-divider { display: none; } }
+
+  .nav-tag {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+  @media (max-width: 460px) { .nav-tag { display: none; } }
+
+  /* ---------- Intro ---------- */
+  .intro { margin-bottom: clamp(1.5rem, 4vw, 2.25rem); }
+
+  .intro h1 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(28px, 6vw, 44px);
+    background: linear-gradient(180deg, #ffffff, #cfd2da);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .intro p {
+    font-size: clamp(13px, 2.4vw, 15px);
+    color: var(--muted);
+    margin-top: 0.6rem;
+    max-width: 56ch;
+    line-height: 1.5;
+  }
+
+  /* ---------- Cards ---------- */
   .card {
-    background: var(--bg);
-    border-radius: var(--radius-lg);
-    border: 0.5px solid var(--border);
-    padding: 1.5rem;
-    margin-bottom: 1rem;
+    border-radius: var(--radius-md);
+    padding: clamp(1.15rem, 3vw, 1.6rem);
+    position: relative;
   }
+  /* eleva o card quando o dropdown está aberto, pra lista não ficar atrás do card vizinho */
+  .card:has(.dropdown.open) { z-index: 50; }
 
   .slabel {
-    font-size: 11px;
+    font-family: var(--font-head);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: .07em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-secondary);
-    margin-bottom: 12px;
+    color: var(--muted);
+    margin-bottom: 1rem;
     display: block;
   }
 
   .main-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.15fr 1fr;
     gap: 1rem;
+    align-items: start;
+    margin-bottom: 1rem;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
     .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* coluna esquerda: espaça os cards internos */
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
   .config-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 0.9rem;
+  }
+  @media (max-width: 420px) {
+    .config-grid { grid-template-columns: 1fr; }
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 0.4rem;
+    min-width: 0;
   }
 
   .field label {
     font-size: 12px;
-    color: var(--text-secondary);
+    color: var(--muted);
+    letter-spacing: 0.01em;
   }
 
+  /* Inputs estilo Spark — underline transparente */
   .field input,
   .field select {
-    height: 36px;
-    border: 0.5px solid var(--border-md);
-    border-radius: var(--radius-md);
-    background: var(--bg);
+    height: 42px;
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
     color: var(--text);
-    padding: 0 10px;
-    font-size: 13px;
-    font-family: inherit;
+    padding: 0 0 6px;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 18px; /* >=16px: evita zoom no iOS */
+    letter-spacing: -0.01em;
     outline: none;
-    transition: border-color .15s;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    padding-right: 1.8rem;
+  }
+  .field select option {
+    background: #1b1c20;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
   }
 
   .field input:focus,
   .field select:focus {
-    border-color: var(--text-secondary);
+    border-bottom-color: var(--accent);
+    box-shadow: inset 0 -1px 0 0 var(--accent);
   }
 
+  /* remove setinhas dos number */
+  .field input[type=number]::-webkit-inner-spin-button,
+  .field input[type=number]::-webkit-outer-spin-button,
+  .pct-wrap input::-webkit-inner-spin-button,
+  .pct-wrap input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* ---------- Estados de erro ---------- */
+  .field-error,
+  .stage-error {
+    display: none;
+    font-size: 12px;
+    color: var(--error);
+    letter-spacing: 0.01em;
+  }
+  .field.has-error .field-error { display: block; }
+  .stage-error { grid-column: 1 / -1; margin-top: -2px; }
+  .stage-row.has-error .stage-error { display: block; }
+
+  /* underline vermelho no erro (sobrepõe o foco amarelo) */
+  .field.has-error input,
+  .stage-row.has-error .pct-wrap {
+    border-bottom-color: var(--error);
+    box-shadow: inset 0 -1px 0 0 var(--error);
+  }
+
+  /* ---------- Dropdown custom (estilo Spark) ---------- */
+  .dropdown { position: relative; }
+
+  .dd-trigger {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    padding: 0 0 6px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .dropdown.open .dd-trigger,
+  .dd-trigger:focus-visible {
+    border-bottom-color: var(--accent);
+    box-shadow: inset 0 -1px 0 0 var(--accent);
+  }
+
+  .dd-chevron {
+    width: 22px; height: 22px;
+    flex-shrink: 0;
+    color: #fff;
+    transition: transform .2s ease;
+  }
+  .dropdown.open .dd-chevron { transform: rotate(180deg); }
+
+  .dd-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    z-index: 30;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(150deg, rgba(42,42,48,0.96), rgba(24,24,28,0.96));
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .16s ease, transform .16s ease, visibility .16s;
+  }
+  .dropdown.open .dd-list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .dd-list li {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+    transition: color .14s ease;
+  }
+  /* hover/foco: apenas as palavras em amarelo, sem fundo */
+  .dd-list li:hover,
+  .dd-list li:focus-visible,
+  .dd-list li.is-selected {
+    color: var(--accent);
+  }
+
+  /* ---------- Taxas de conversão ---------- */
   .stage-block {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 4px;
+    gap: 0.7rem;
   }
 
   .stage-row {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 10px;
+    gap: 0.75rem;
   }
 
   .stage-name {
-    font-size: 13px;
-    color: var(--text-secondary);
+    font-size: 14px;
+    color: var(--muted);
   }
 
   .pct-wrap {
     display: flex;
     align-items: center;
-    border: 0.5px solid var(--border-md);
-    border-radius: var(--radius-md);
-    background: var(--bg);
-    width: 82px;
-    overflow: hidden;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    width: 92px;
+    height: 40px;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .pct-wrap:focus-within {
+    border-bottom-color: var(--accent);
+    box-shadow: inset 0 -1px 0 0 var(--accent);
   }
 
   .pct-wrap input {
     border: none;
     background: transparent;
     color: var(--text);
-    font-size: 13px;
-    font-family: inherit;
-    padding: 0 6px;
-    height: 32px;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    padding: 0 0.3rem 6px 0;
+    height: 100%;
     width: 100%;
     text-align: right;
     outline: none;
   }
 
   .pct-wrap span {
-    font-size: 12px;
-    color: var(--text-secondary);
-    padding: 0 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    padding: 0 0 6px 0.15rem;
     flex-shrink: 0;
+    align-self: flex-end;
   }
 
-  .divider {
-    border: none;
-    border-top: 0.5px solid var(--border);
-    margin: 1rem 0;
+  /* ---------- Funil ---------- */
+  .funnel-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   .funnel-wrap {
@@ -185,6 +461,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0;
+    padding-top: 0.5rem;
   }
 
   .pill {
@@ -193,170 +470,215 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-pill);
-    transition: width .25s ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+    transition: width .3s ease;
   }
 
   .pill-num {
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   .pill-tag {
     font-size: 11px;
     font-weight: 400;
-    opacity: .75;
+    opacity: .8;
   }
 
   .pill-pct {
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--muted);
     text-align: center;
     line-height: 1;
-    padding: 3px 0;
+    padding: 5px 0;
   }
 
+  /* ---------- Resultados ---------- */
+  /* 6 métricas em 3 colunas × 2 linhas; minmax(0,1fr) deixa a coluna encolher */
   .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
   }
-
-  @media (max-width: 480px) {
-    .metrics-grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 620px) {
+    .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 380px) {
+    .metrics-grid { grid-template-columns: 1fr; }
   }
 
   .mc {
-    background: var(--bg-secondary);
-    border-radius: var(--radius-md);
-    padding: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.9rem;
+    min-width: 0;
   }
 
   .mc-label {
     font-size: 11px;
-    color: var(--text-secondary);
-    margin-bottom: 4px;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.02em;
   }
 
   .mc-val {
-    font-size: 18px;
-    font-weight: 500;
+    font-family: var(--font-head);
+    font-size: clamp(17px, 2.4vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
     color: var(--text);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }
 
   .mc-sub {
     font-size: 11px;
-    color: var(--text-secondary);
-    margin-top: 2px;
+    color: var(--muted);
+    margin-top: 0.2rem;
   }
 
+  /* ---------- Botão copiar ---------- */
   .btn-copy {
     width: 100%;
-    margin-top: 1rem;
-    padding: 10px;
-    border: 0.5px solid var(--border-md);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text);
-    font-size: 13px;
+    margin-top: 1.15rem;
+    min-height: 48px;
+    padding: 0.75rem;
+    border: 1px solid rgba(255,209,107,0.6);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(150deg, var(--accent-light), #f7b02f);
+    color: #101114;
+    font-size: 14px;
     font-family: inherit;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: background .15s;
+    gap: 0.5rem;
+    transition: filter .18s, transform .1s, box-shadow .18s;
+    box-shadow: 0 6px 24px rgba(250,188,54,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
   }
 
-  .btn-copy:hover {
-    background: var(--bg-secondary);
-  }
+  .btn-copy:hover { filter: brightness(1.06); }
+  .btn-copy:active { transform: translateY(1px); }
 
   footer {
     text-align: center;
     font-size: 12px;
-    color: var(--text-secondary);
-    margin-top: 1.5rem;
-    opacity: .6;
+    color: var(--muted);
+    margin-top: 2rem;
+    opacity: .7;
   }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <header>
+  <header class="topbar">
+    <nav class="nav-pill glass">
+      <div class="brand">
+        <img class="brand-logo" src="assets/squad-logo-white.svg" alt="Squad">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">Funil de Mídia</span>
+      </div>
+      <span class="nav-tag">Planejamento &amp; Performance</span>
+    </nav>
+  </header>
+
+  <div class="intro">
     <h1>Calculadora de funil de mídia</h1>
     <p>Defina a meta de vendas e as taxas de conversão — o funil é calculado de trás pra frente.</p>
-  </header>
+  </div>
 
   <div class="main-grid">
 
-    <div>
-      <div class="card">
+    <div class="col">
+      <div class="card glass">
         <span class="slabel">Configuração</span>
         <div class="config-grid">
           <div class="field">
             <label>Meta de vendas</label>
             <input type="number" id="meta" value="2" min="1">
+            <span class="field-error">Insira um valor acima de 0</span>
           </div>
           <div class="field">
             <label>Ticket médio (R$)</label>
             <input type="number" id="ticket" value="500000" min="0">
+            <span class="field-error">Insira um valor acima de 0</span>
           </div>
           <div class="field">
             <label>Investimento em mídia (R$)</label>
             <input type="number" id="invest" value="5000" min="0">
+            <span class="field-error">Insira um valor acima de 0</span>
           </div>
           <div class="field">
-            <label>Período</label>
-            <select id="periodo">
-              <option value="mensal">Mensal</option>
-              <option value="semanal">Semanal</option>
-              <option value="trimestral">Trimestral</option>
-            </select>
+            <label id="lbl-periodo">Período</label>
+            <div class="dropdown" id="dd-periodo">
+              <button type="button" class="dd-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lbl-periodo">
+                <span class="dd-value">Mensal</span>
+                <svg class="dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <ul class="dd-list" role="listbox">
+                <li role="option" tabindex="0" data-value="mensal" class="is-selected">Mensal</li>
+                <li role="option" tabindex="0" data-value="semanal">Semanal</li>
+                <li role="option" tabindex="0" data-value="trimestral">Trimestral</li>
+              </ul>
+            </div>
+            <input type="hidden" id="periodo" value="mensal">
           </div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card glass">
         <span class="slabel">Taxas de conversão</span>
         <div class="stage-block">
           <div class="stage-row">
             <span class="stage-name">Conversões → Leads</span>
             <div class="pct-wrap"><input type="number" id="p1" value="90" min="0.1" max="100" step="0.1"><span>%</span></div>
+            <span class="stage-error">Insira um valor acima de 0</span>
           </div>
           <div class="stage-row">
             <span class="stage-name">Leads → Oportunidades</span>
             <div class="pct-wrap"><input type="number" id="p2" value="33" min="0.1" max="100" step="0.1"><span>%</span></div>
+            <span class="stage-error">Insira um valor acima de 0</span>
           </div>
           <div class="stage-row">
             <span class="stage-name">Oportunidades → Visitas</span>
             <div class="pct-wrap"><input type="number" id="p3" value="30" min="0.1" max="100" step="0.1"><span>%</span></div>
+            <span class="stage-error">Insira um valor acima de 0</span>
           </div>
           <div class="stage-row">
             <span class="stage-name">Visitas → Pastas</span>
             <div class="pct-wrap"><input type="number" id="p4" value="30" min="0.1" max="100" step="0.1"><span>%</span></div>
+            <span class="stage-error">Insira um valor acima de 0</span>
           </div>
           <div class="stage-row">
             <span class="stage-name">Pastas → Vendas</span>
             <div class="pct-wrap"><input type="number" id="p5" value="40" min="0.1" max="100" step="0.1"><span>%</span></div>
+            <span class="stage-error">Insira um valor acima de 0</span>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card" style="display:flex;flex-direction:column;gap:0;">
+    <div class="card glass funnel-card">
       <span class="slabel" style="text-align:center">Funil planejado</span>
       <div class="funnel-wrap" id="funnel"></div>
     </div>
 
   </div>
 
-  <div class="card">
+  <div class="card glass">
     <span class="slabel">Resultados</span>
     <div class="metrics-grid" id="metrics"></div>
     <button class="btn-copy" id="btn-copy" onclick="copiar()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       Copiar resumo
     </button>
   </div>
@@ -373,13 +695,29 @@ IDS.forEach(id => {
 });
 
 const LABELS = ['Conversões','Leads','Oportunidades','Visitas','Pastas','Vendas'];
-const MAX_W = 220;
-const MIN_W = 90;
+const MAX_W = 230;
+const MIN_W = 96;
 
 function fmtN(n){ return Math.ceil(n).toLocaleString('pt-BR'); }
 function fmtR(n){ return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}); }
 
+// marca campos com valor <= 0 (ou vazio) como inválidos
+const VALIDATE = [
+  {id:'meta', sel:'.field'}, {id:'ticket', sel:'.field'}, {id:'invest', sel:'.field'},
+  {id:'p1', sel:'.stage-row'}, {id:'p2', sel:'.stage-row'}, {id:'p3', sel:'.stage-row'},
+  {id:'p4', sel:'.stage-row'}, {id:'p5', sel:'.stage-row'}
+];
+function validate(){
+  VALIDATE.forEach(c => {
+    const el = document.getElementById(c.id);
+    if(!el) return;
+    const v = parseFloat(el.value);
+    el.closest(c.sel).classList.toggle('has-error', !(v > 0));
+  });
+}
+
 function calc(){
+  validate();
   const meta   = parseFloat(document.getElementById('meta').value)||0;
   const ticket = parseFloat(document.getElementById('ticket').value)||0;
   const invest = parseFloat(document.getElementById('invest').value)||0;
@@ -405,15 +743,18 @@ function calc(){
   vals.forEach((v, i) => {
     const pct = max > 0 ? (v/max*100) : 0;
     const wPx = Math.round(MIN_W + (pct/100)*(MAX_W - MIN_W));
-    const isDark = i === 0;
+    const isBright = i === 0;
 
-    const bgColor  = isDark ? 'var(--text)' : 'var(--bg-secondary)';
-    const txtColor = isDark ? 'var(--bg)' : 'var(--text)';
-    const border   = isDark ? 'none' : '0.5px solid var(--border)';
+    const bgColor  = isBright ? 'linear-gradient(150deg, #ffd16b, #f7b02f)' : 'rgba(255,255,255,0.10)';
+    const txtColor = isBright ? '#101114' : '#ffffff';
+    const border   = isBright ? '1px solid rgba(255,209,107,0.6)' : '1px solid rgba(255,255,255,0.14)';
+    const shadow   = isBright
+      ? '0 6px 24px rgba(250,188,54,0.35), inset 0 1px 0 rgba(255,255,255,0.5)'
+      : '';
 
     const pill = document.createElement('div');
     pill.className = 'pill';
-    pill.style.cssText = `width:${wPx}px;height:52px;background:${bgColor};color:${txtColor};border:${border};`;
+    pill.style.cssText = `width:${wPx}px;height:54px;background:${bgColor};color:${txtColor};border:${border};` + (shadow ? `box-shadow:${shadow};` : '');
     pill.innerHTML = `<span class="pill-num">${fmtN(v)}</span><span class="pill-tag">${LABELS[i]}</span>`;
     funnel.appendChild(pill);
 
@@ -474,10 +815,49 @@ Resultados:
     const btn = document.getElementById('btn-copy');
     btn.textContent = 'Copiado!';
     setTimeout(() => {
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar resumo`;
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar resumo`;
     }, 2000);
   });
 }
+
+// Dropdown custom (Período)
+(function(){
+  const dd = document.getElementById('dd-periodo');
+  if(!dd) return;
+  const trigger = dd.querySelector('.dd-trigger');
+  const valueEl = dd.querySelector('.dd-value');
+  const options = [...dd.querySelectorAll('[role=option]')];
+  const hidden = document.getElementById('periodo');
+  const card = dd.closest('.card');
+
+  const open  = () => { dd.classList.add('open'); trigger.setAttribute('aria-expanded','true'); if(card) card.style.zIndex = '50'; };
+  const close = () => { dd.classList.remove('open'); trigger.setAttribute('aria-expanded','false'); if(card) card.style.zIndex = ''; };
+
+  function choose(opt){
+    options.forEach(o => o.classList.remove('is-selected'));
+    opt.classList.add('is-selected');
+    hidden.value = opt.dataset.value;
+    valueEl.textContent = opt.textContent;
+    close();
+    trigger.focus();
+    calc();
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dd.classList.contains('open') ? close() : open();
+  });
+
+  options.forEach(opt => {
+    opt.addEventListener('click', () => choose(opt));
+    opt.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(opt); }
+    });
+  });
+
+  document.addEventListener('click', (e) => { if(!dd.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') close(); });
+})();
 
 calc();
 </script>
